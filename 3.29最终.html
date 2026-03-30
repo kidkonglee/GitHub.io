@@ -1,0 +1,965 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>小组活动·二元一次方程解谜</title>
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" id="MathJax-script" async></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            background: linear-gradient(145deg, #eef2f9 0%, #d9e2ef 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', 'Roboto', 'Noto Sans', system-ui, sans-serif;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .game-container {
+            max-width: 950px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.96);
+            border-radius: 2.5rem;
+            box-shadow: 0 25px 45px -12px rgba(0, 0, 0, 0.4), 0 4px 12px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+            backdrop-filter: blur(1px);
+            border: 1px solid rgba(255,255,240,0.6);
+        }
+
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            padding: 1.2rem 2rem 0.8rem 2rem;
+            flex-wrap: wrap;
+            background: #ffffffcc;
+            border-bottom: 2px solid #e0e8f0;
+        }
+
+        .title-area h1 {
+            font-size: 1.6rem;
+            font-weight: 800;
+            margin: 0;
+            background: linear-gradient(135deg, #1e2b3c, #2c4c6e);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            letter-spacing: -0.3px;
+        }
+
+        .example-card, .game-card {
+            margin: 1.2rem 2rem;
+            border-radius: 2rem;
+            transition: all 0.3s;
+        }
+
+        .example-card {
+            background: #fff9e8;
+            border: 2px solid #fde047;
+            padding: 1rem;
+            text-align: center;
+        }
+
+        .example-title {
+            font-weight: bold;
+            color: #b45309;
+            margin-bottom: 0.5rem;
+            font-size: 1.2rem;
+        }
+
+        .equation-latex {
+            background: white;
+            display: inline-block;
+            padding: 0.5rem 1.8rem;
+            border-radius: 60px;
+            font-size: 1.7rem;
+            font-weight: 500;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+            margin: 0.5rem 0;
+        }
+        .equation-latex mjx-container {
+            color: #1e293b !important;
+            font-weight: 600;
+        }
+
+        .sub-guide {
+            margin-top: 0.6rem;
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: #1e293b;
+            background: #eef2ff;
+            display: inline-block;
+            padding: 0.2rem 1rem;
+            border-radius: 2rem;
+        }
+
+        .buttons-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+            padding: 0.5rem 0 1.2rem 0;
+        }
+
+        .answer-btn {
+            background: white;
+            border: 2px solid #cbd5e6;
+            border-radius: 1.5rem;
+            padding: 12px 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 3px 5px rgba(0,0,0,0.02);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 90px;
+            word-break: break-word;
+        }
+
+        .answer-btn mjx-container {
+            font-size: 1.1rem !important;
+            max-width: 100%;
+            overflow: visible !important;
+            color: #1e293b !important;
+            font-weight: 500;
+        }
+
+        @media (max-width: 650px) {
+            .answer-btn {
+                min-height: 75px;
+                padding: 8px 4px;
+            }
+            .answer-btn mjx-container {
+                font-size: 0.85rem !important;
+            }
+        }
+
+        .answer-btn.selected {
+            background: #fde047;
+            border-color: #eab308;
+            box-shadow: 0 6px 12px rgba(234,179,8,0.35);
+            scale: 1.01;
+        }
+
+        .answer-btn.correct {
+            background: #22c55e;
+            border-color: #15803d;
+        }
+        .answer-btn.correct mjx-container {
+            color: white !important;
+            text-shadow: 0 0 2px #14532d;
+        }
+
+        .answer-btn.wrong {
+            background: #ef4444;
+            border-color: #b91c1c;
+        }
+        .answer-btn.wrong mjx-container {
+            color: white !important;
+        }
+
+        .answer-btn.locked {
+            pointer-events: none;
+            opacity: 0.95;
+        }
+
+        .action-area {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin: 0.5rem 0 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .submit-btn, .example-submit-btn, .next-btn {
+            background: #3b82f6;
+            border: none;
+            padding: 0.6rem 1.5rem;
+            border-radius: 3rem;
+            font-size: 1rem;
+            font-weight: bold;
+            color: white;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 4px 8px rgba(59,130,246,0.3);
+            min-width: 120px;
+        }
+
+        .next-btn {
+            background: #10b981;
+        }
+        .next-btn:hover {
+            background: #059669;
+        }
+
+        .submit-btn:hover:not(:disabled), .example-submit-btn:hover:not(:disabled) {
+            background: #2563eb;
+            transform: scale(0.97);
+        }
+
+        .feedback, .example-feedback {
+            background: #f1f5f9;
+            padding: 0.5rem 1.2rem;
+            border-radius: 3rem;
+            font-weight: 600;
+            text-align: center;
+            min-width: 160px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-size: 0.95rem;
+            border: 1px solid #cbd5e1;
+        }
+
+        .game-header-right {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .start-btn, .back-example-btn {
+            background: #f97316;
+            border: none;
+            padding: 0.5rem 1.2rem;
+            border-radius: 3rem;
+            font-weight: 600;
+            color: white;
+            cursor: pointer;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .start-btn:hover, .back-example-btn:hover {
+            background: #ea580c;
+            transform: scale(0.96);
+        }
+        .back-example-btn {
+            background: #64748b;
+        }
+        .back-example-btn:hover {
+            background: #475569;
+        }
+
+        .reset-btn {
+            background: #eef2ff;
+            border: none;
+            font-size: 1rem;
+            cursor: pointer;
+            padding: 0.5rem 1rem;
+            border-radius: 3rem;
+            font-weight: 600;
+            color: #1e293b;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+        }
+
+        .hint-btn {
+            background: #eef2ff;
+            border: none;
+            font-size: 1rem;
+            cursor: pointer;
+            padding: 0.5rem 1rem;
+            border-radius: 3rem;
+            font-weight: 600;
+            color: #1e293b;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 0.5rem;
+        }
+
+        .reset-btn:hover, .hint-btn:hover {
+            background: #e2e8f0;
+            transform: scale(0.96);
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .completion-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            backdrop-filter: blur(4px);
+        }
+        .completion-card {
+            background: white;
+            border-radius: 2rem;
+            padding: 2rem;
+            text-align: center;
+            max-width: 450px;
+            box-shadow: 0 25px 40px rgba(0,0,0,0.3);
+        }
+        .completion-card h2 {
+            color: #15803d;
+            font-size: 1.8rem;
+            margin: 0 0 1rem;
+        }
+        .completion-card button {
+            background: #3b82f6;
+            border: none;
+            padding: 0.6rem 1.5rem;
+            border-radius: 2rem;
+            font-size: 1rem;
+            font-weight: bold;
+            color: white;
+            cursor: pointer;
+            margin-top: 1rem;
+        }
+        .hint-popup {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            background: #1e293b;
+            color: #facc15;
+            padding: 1rem 1.5rem;
+            border-radius: 2rem;
+            font-size: 0.9rem;
+            max-width: 320px;
+            z-index: 100;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+            display: none;
+            line-height: 1.6;
+        }
+        .hint-popup mjx-container {
+            color: white !important;
+            margin: 0.3rem 0 !important;
+        }
+        .bottom-hint {
+            text-align: center;
+            margin: 0 2rem 1.5rem 2rem;
+        }
+        .level-badge {
+            background: #3b82f6;
+            color: white;
+            padding: 0.2rem 0.8rem;
+            border-radius: 2rem;
+            font-size: 0.9rem;
+            margin-left: 1rem;
+        }
+    </style>
+</head>
+<body>
+<div class="game-container">
+    <div class="game-header">
+        <div class="title-area">
+            <h1>🧩 小组活动 - 找出二元一次方程的解</h1>
+        </div>
+        <div class="game-header-right" id="headerRight">
+            <button class="start-btn" id="startGameBtn">🎮 开始游戏</button>
+        </div>
+    </div>
+
+    <!-- 示例关卡 -->
+    <div id="exampleSection" class="example-card">
+        <div class="example-title">📖 示例关卡（可操作体验）</div>
+        <div class="equation-latex" id="exampleEquation">\[ x + 2y = 5 \]</div>
+        <div class="sub-guide">⚡ 找出所有满足方程的解 (數量不確定)</div>
+        <div id="exampleButtonsGrid" class="buttons-grid"></div>
+        <div class="action-area">
+            <button class="example-submit-btn" id="exampleSubmitBtn">✓ 提交</button>
+            <button class="reset-btn" id="exampleResetBtn">⟳ 重置</button>
+            <div class="example-feedback" id="exampleFeedback"><span>🔘</span> 已选中 0 个</div>
+        </div>
+        <p style="font-size:0.85rem; margin-top:0.8rem; color:#6b21a5;">⭐ 单击「开始游戏」进入正式关卡，共4关，每关需找出所有正确解。</p>
+    </div>
+
+    <!-- 正式游戏 -->
+    <div id="gameSection" class="hidden">
+        <div class="game-card">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div class="equation-latex" id="gameEquation">\[2x + y = 7\]</div>
+                <div class="level-badge" id="levelBadge">第1关</div>
+            </div>
+            <div class="sub-guide" id="gameSubGuide">⚡ 找出所有滿足方程的解 (數量不確定)</div>
+        </div>
+        <div class="buttons-grid" id="gameButtonsGrid"></div>
+        <div class="action-area" id="gameActionArea">
+            <button class="submit-btn" id="gameSubmitBtn">✓ 提交答案</button>
+            <button class="reset-btn" id="gameResetBtn">⟳ 重置</button>
+            <div class="feedback" id="gameFeedback"><span>🔘</span> 已选中 0 个</div>
+        </div>
+        <div class="bottom-hint">
+            <button class="hint-btn" id="gameHintBtn" style="display: none;">💡 答案提示</button>
+        </div>
+    </div>
+</div>
+<div id="hintPopup" class="hint-popup"></div>
+
+<script>
+    // ---------- 將數值轉換為LaTeX兼容的格式 ----------
+    function toTextNumber(v) {
+        if (Number.isInteger(v)) return v.toString();
+        // 處理分數
+        for (let den = 2; den <= 6; den++) {
+            let num = Math.round(v * den);
+            if (Math.abs(v - num / den) < 1e-6) {
+                // 約分
+                let gcd = (a,b) => b === 0 ? a : gcd(b, a % b);
+                let g = gcd(Math.abs(num), den);
+                let n = num / g;
+                let d = den / g;
+                if (d === 1) return n.toString();
+                if (n < 0) return `-\\frac{${-n}}{${d}}`;
+                return `\\frac{${n}}{${d}}`;
+            }
+        }
+        // 保底保留一位小數
+        return v.toFixed(1);
+    }
+
+    // 生成LaTeX cases環境編碼（與圖片完全一致的方程組格式）
+    function getLatexForOption(opt) {
+        let xStr = toTextNumber(opt.x);
+        let yStr = toTextNumber(opt.y);
+        // 標準LaTeX方程組編碼，渲染後與示例圖完全一致
+        return `\\begin{cases} x = ${xStr} \\\\ y = ${yStr} \\end{cases}`;
+    }
+
+    // ---------- 示例關卡數據（固定順序）----------
+    const exampleCorrect = [
+        { x: 1, y: 2 },
+        { x: 3, y: 1 },
+        { x: 5, y: 0 }
+    ];
+    const exampleWrong = [
+        { x: 0, y: 1 }, { x: 2, y: 0 }, { x: -2, y: 3 },
+        { x: 4, y: 1 }, { x: -3, y: 2 }, { x: 1, y: 0 },
+        { x: 0, y: 3 }, { x: 2, y: 2 }, { x: -1, y: 4 }
+    ];
+    const exampleOptions = [...exampleCorrect, ...exampleWrong];
+
+    let exampleButtons = [];
+    let exampleSelected = new Set();
+    let exampleActive = true;
+
+    // ---------- 正式關卡數據（固定選項，順序隨機）----------
+    const level1 = {
+        equation: "2x + y = 7",
+        correctList: [{ x: 1, y: 5 }],
+        options: [
+            { x: 1, y: 5 }, { x: 0, y: 7 }, { x: 2, y: 3 }, { x: 3, y: 1 },
+            { x: 4, y: -1 }, { x: 5, y: -3 }, { x: 1, y: 4 }, { x: 2, y: 2 },
+            { x: 0, y: 5 }, { x: 3, y: 0 }, { x: 4, y: 1 }, { x: 6, y: -2 }
+        ]
+    };
+    const level2 = {
+        equation: "3x + 2y = 20",
+        correctList: [
+            { x: 0, y: 10 }, { x: 2, y: 7 }, { x: 4, y: 4 }, { x: 6, y: 1 },
+            { x: 1, y: 8.5 }, { x: 3, y: 5.5 }, { x: 5, y: 2.5 }, { x: 7, y: -0.5 },
+            { x: 8, y: -2 }
+        ],
+        options: [
+            { x: 0, y: 10 }, { x: 2, y: 7 }, { x: 4, y: 4 }, { x: 6, y: 1 },
+            { x: 1, y: 8.5 }, { x: 3, y: 5.5 }, { x: 5, y: 2.5 }, { x: 7, y: -0.5 }, { x: 8, y: -2 },
+            { x: 1, y: 9 }, { x: 3, y: 4 }, { x: 5, y: 3 }
+        ]
+    };
+    const level3 = {
+        equation: "3x + 4y = 12",
+        correctList: [
+            { x: 0, y: 3 }, { x: 4, y: 0 }, { x: 2, y: 1.5 }
+        ],
+        options: [
+            { x: 0, y: 3 }, { x: 4, y: 0 }, { x: 2, y: 1.5 },
+            { x: 1, y: 2 }, { x: 3, y: 0.75 }, { x: 2, y: 2 }, { x: 1, y: 2.25 },
+            { x: 5, y: -1 }, { x: -2, y: 4.5 }, { x: 6, y: -1.5 }, { x: 3, y: 1 }, { x: 0, y: 2 }
+        ]
+    };
+    const level4 = {
+        equation: "6x + 3y = 20",
+        correctList: [],
+        options: [
+            { x: 1, y: 14/3 }, { x: 2, y: 8/3 }, { x: 3, y: 2/3 }, { x: 0, y: 20/3 },
+            { x: 1, y: 4.67 }, { x: 2, y: 2.67 }, { x: 3, y: 0.67 }, { x: 4, y: -1.33 },
+            { x: 5, y: -3.33 }, { x: 0, y: 6 }, { x: 1, y: 4 }, { x: 2, y: 3 }
+        ]
+    };
+    const levels = [level1, level2, level3, level4];
+    let currentLevelIdx = 0;
+    let gameActive = true;
+    let gameSelected = new Set();
+    let gameButtons = [];
+    let currentOptions = [];
+    let nextButton = null;
+    // 新增：錯誤次數計數器
+    let wrongSubmitCount = 0;
+
+    // DOM 元素
+    const exampleSection = document.getElementById('exampleSection');
+    const gameSection = document.getElementById('gameSection');
+    const startBtn = document.getElementById('startGameBtn');
+    const headerRight = document.getElementById('headerRight');
+    const gameEquation = document.getElementById('gameEquation');
+    const gameGrid = document.getElementById('gameButtonsGrid');
+    const gameSubmit = document.getElementById('gameSubmitBtn');
+    const gameResetBtn = document.getElementById('gameResetBtn');
+    const gameFeedback = document.getElementById('gameFeedback');
+    const gameHintBtn = document.getElementById('gameHintBtn');
+    const levelBadge = document.getElementById('levelBadge');
+    const hintPopup = document.getElementById('hintPopup');
+    const gameActionArea = document.getElementById('gameActionArea');
+    const gameSubGuide = document.getElementById('gameSubGuide'); // 新增：获取提示文字元素
+
+    // 示例DOM
+    const exampleGrid = document.getElementById('exampleButtonsGrid');
+    const exampleSubmit = document.getElementById('exampleSubmitBtn');
+    const exampleResetBtn = document.getElementById('exampleResetBtn');
+    const exampleFeedback = document.getElementById('exampleFeedback');
+
+    // ---------- 示例模組 ----------
+    function isExampleCorrect(x, y) {
+        return exampleCorrect.some(c => Math.abs(c.x - x) < 1e-6 && Math.abs(c.y - y) < 1e-6);
+    }
+    function updateExampleCount() {
+        exampleFeedback.innerHTML = `<span>🔘</span> 已选中 ${exampleSelected.size} 个`;
+        exampleFeedback.style.background = "#f1f5f9";
+        exampleFeedback.style.borderColor = "#cbd5e1";
+        exampleFeedback.style.color = "#1e293b";
+    }
+    function resetExample() {
+        for (let btn of exampleButtons) {
+            btn.classList.remove('selected', 'correct', 'wrong', 'locked');
+            btn.style.pointerEvents = '';
+        }
+        exampleSelected.clear();
+        exampleActive = true;
+        updateExampleCount();
+        exampleSubmit.disabled = false;
+        exampleSubmit.style.opacity = '1';
+    }
+    async function buildExampleButtons() {
+        exampleGrid.innerHTML = '';
+        const fragment = document.createDocumentFragment();
+        const btns = [];
+        for (let i = 0; i < exampleOptions.length; i++) {
+            const opt = exampleOptions[i];
+            const btn = document.createElement('button');
+            btn.className = 'answer-btn';
+            btn.setAttribute('data-idx', i);
+            btn.setAttribute('data-x', opt.x);
+            btn.setAttribute('data-y', opt.y);
+            // 插入LaTeX編碼，包裹在數學公式分隔符中
+            btn.innerHTML = `\\( ${getLatexForOption(opt)} \\)`;
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                if (!exampleActive) return;
+                if (btn.classList.contains('correct') || btn.classList.contains('wrong')) return;
+                if (exampleSelected.has(btn)) {
+                    exampleSelected.delete(btn);
+                    btn.classList.remove('selected');
+                } else {
+                    exampleSelected.add(btn);
+                    btn.classList.add('selected');
+                }
+                updateExampleCount();
+            });
+            fragment.appendChild(btn);
+            btns.push(btn);
+        }
+        exampleGrid.appendChild(fragment);
+        // 調用MathJax渲染動態生成的LaTeX公式
+        if (window.MathJax) await MathJax.typesetPromise([exampleGrid]);
+        return btns;
+    }
+    function handleExampleSubmit() {
+        if (!exampleActive) {
+            exampleFeedback.innerHTML = `<span>⚠️</span> 示例已锁定，请重置后重试`;
+            exampleFeedback.style.background = "#fee2e2";
+            return;
+        }
+        if (exampleSelected.size === 0) {
+            exampleFeedback.innerHTML = `<span>❌</span> 请至少选择一个答案`;
+            exampleFeedback.style.background = "#fee2e2";
+            return;
+        }
+        const selectedValues = [];
+        for (let btn of exampleSelected) {
+            const x = parseFloat(btn.getAttribute('data-x'));
+            const y = parseFloat(btn.getAttribute('data-y'));
+            selectedValues.push({ x, y });
+        }
+        const hasAllCorrect = exampleCorrect.every(correct =>
+            selectedValues.some(sel => Math.abs(sel.x - correct.x) < 1e-6 && Math.abs(sel.y - correct.y) < 1e-6)
+        );
+        const hasWrongSelected = selectedValues.some(sel => !isExampleCorrect(sel.x, sel.y));
+        const isPerfect = hasAllCorrect && !hasWrongSelected;
+        for (let btn of exampleSelected) btn.classList.remove('selected');
+        if (isPerfect) {
+            for (let btn of exampleButtons) {
+                const x = parseFloat(btn.getAttribute('data-x'));
+                const y = parseFloat(btn.getAttribute('data-y'));
+                if (isExampleCorrect(x, y)) btn.classList.add('correct');
+            }
+            exampleFeedback.innerHTML = `<span>✅</span> 完全正确！示例通关！`;
+            exampleFeedback.style.background = "#dcfce7";
+            exampleActive = false;
+            for (let btn of exampleButtons) btn.classList.add('locked');
+            exampleSubmit.disabled = true;
+        } else {
+            for (let btn of exampleButtons) btn.classList.add('wrong');
+            exampleFeedback.innerHTML = `<span>❌</span> 答案不完整或包含错误解，可重置再试`;
+            exampleFeedback.style.background = "#fee2e2";
+            exampleActive = false;
+            for (let btn of exampleButtons) btn.classList.add('locked');
+            exampleSubmit.disabled = true;
+        }
+    }
+
+    // ---------- 正式遊戲模組 ----------
+    function isGameCorrect(opt) {
+        const level = levels[currentLevelIdx];
+        return level.correctList.some(c => Math.abs(c.x - opt.x) < 1e-6 && Math.abs(c.y - opt.y) < 1e-6);
+    }
+    function updateGameCount() {
+        gameFeedback.innerHTML = `<span>🔘</span> 已选中 ${gameSelected.size} 个`;
+        gameFeedback.style.background = "#f1f5f9";
+        gameFeedback.style.borderColor = "#cbd5e1";
+        gameFeedback.style.color = "#1e293b";
+    }
+    function resetGameLevel() {
+        if (!gameButtons.length) return;
+        for (let btn of gameButtons) {
+            btn.classList.remove('selected', 'correct', 'wrong', 'locked');
+            btn.style.pointerEvents = '';
+        }
+        gameSelected.clear();
+        gameActive = true;
+        updateGameCount();
+        gameSubmit.disabled = false;
+        gameSubmit.style.opacity = '1';
+        gameFeedback.innerHTML = `<span>🔘</span> 已选中 0 个`;
+        gameFeedback.style.background = "#f1f5f9";
+        if (nextButton) {
+            nextButton.remove();
+            nextButton = null;
+        }
+        gameSubmit.classList.remove('hidden');
+        // 重置時不重置錯誤次數，保持累計（如果需要重置錯誤次數，請取消下面註釋）
+        // wrongSubmitCount = 0;
+        // 重置時隱藏提示按鈕（如果需要）
+        // gameHintBtn.style.display = 'none';
+    }
+    // 通關彈窗（保留答案統計，關閉後返回示例）
+    function showCompletion() {
+        // 統計各關卡正確答案數量
+        const levelStats = levels.map((level, index) => {
+            const levelNum = index + 1;
+            const answerCount = level.correctList.length;
+            const remark = answerCount === 0 ? '（无自然数解）' : '';
+            return `<li>第${levelNum}关：${answerCount}个正确答案${remark}</li>`;
+        }).join('');
+
+        const overlay = document.createElement('div');
+        overlay.className = 'completion-overlay';
+        overlay.innerHTML = `
+            <div class="completion-card">
+                <h2>🎉 恭喜通关！ 🎉</h2>
+                <p>你成功完成了所有4个关卡！</p>
+                <div style="margin: 1.2rem 0; text-align: left;">
+                    <h4 style="margin: 0 0 0.8rem 0; color: #1e293b;">各关卡正确答案数量统计</h4>
+                    <ul style="margin: 0; padding-left: 1.5rem; line-height: 1.8; font-size: 0.95rem;">
+                        ${levelStats}
+                    </ul>
+                </div>
+                <button id="closeCompletion">关闭</button>
+            </div>
+        `;
+        document.body.appendChild(overlay);
+        // 關閉彈窗後自動返回示例界面
+        document.getElementById('closeCompletion').addEventListener('click', () => {
+            overlay.remove();
+            backToExample();
+        });
+    }
+    function showNextButton() {
+        if (nextButton) return;
+        nextButton = document.createElement('button');
+        nextButton.className = 'next-btn';
+        nextButton.textContent = '➡ 下一关';
+        nextButton.addEventListener('click', async () => {
+            currentLevelIdx++;
+            // 切换关卡时重置错误次数和隐藏提示按钮
+            wrongSubmitCount = 0;
+            gameHintBtn.style.display = 'none';
+            if (currentLevelIdx < levels.length) {
+                await loadGameLevel(currentLevelIdx);
+            } else {
+                showCompletion();
+            }
+        });
+        gameSubmit.classList.add('hidden');
+        gameActionArea.insertBefore(nextButton, gameResetBtn);
+    }
+    function shuffleArray(arr) {
+        for (let i = arr.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+    }
+    async function loadGameLevel(levelIndex) {
+        const level = levels[levelIndex];
+        gameEquation.innerHTML = `\\[ ${level.equation} \\]`;
+        levelBadge.innerText = `第${levelIndex+1}关`;
+        
+        // 关键修改：第4关修改提示文字，其他关卡保持原样
+        if (levelIndex === 3) {
+            gameSubGuide.textContent = '⚡ 找出所有滿足方程的自然數解 (數量不確定)';
+        } else {
+            gameSubGuide.textContent = '⚡ 找出所有滿足方程的解 (數量不確定)';
+        }
+        
+        // 渲染題幹方程
+        if (window.MathJax) await MathJax.typesetPromise([gameEquation]);
+        currentOptions = shuffleArray([...level.options]);
+        // 重建按鈕
+        gameGrid.innerHTML = '';
+        const fragment = document.createDocumentFragment();
+        const btns = [];
+        for (let i = 0; i < currentOptions.length; i++) {
+            const opt = currentOptions[i];
+            const btn = document.createElement('button');
+            btn.className = 'answer-btn';
+            btn.setAttribute('data-idx', i);
+            btn.setAttribute('data-x', opt.x);
+            btn.setAttribute('data-y', opt.y);
+            // 插入LaTeX編碼，包裹在數學公式分隔符中
+            btn.innerHTML = `\\( ${getLatexForOption(opt)} \\)`;
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                if (!gameActive) return;
+                if (btn.classList.contains('correct') || btn.classList.contains('wrong')) return;
+                if (gameSelected.has(btn)) {
+                    gameSelected.delete(btn);
+                    btn.classList.remove('selected');
+                } else {
+                    gameSelected.add(btn);
+                    btn.classList.add('selected');
+                }
+                updateGameCount();
+            });
+            fragment.appendChild(btn);
+            btns.push(btn);
+        }
+        gameGrid.appendChild(fragment);
+        // 調用MathJax渲染動態生成的LaTeX公式
+        if (window.MathJax) await MathJax.typesetPromise([gameGrid]);
+        gameButtons = btns;
+        // 重置狀態
+        if (nextButton) {
+            nextButton.remove();
+            nextButton = null;
+        }
+        gameSubmit.classList.remove('hidden');
+        resetGameLevel();
+    }
+    async function handleGameSubmit() {
+        if (!gameActive) {
+            gameFeedback.innerHTML = `<span>⚠️</span> 请按「重置」继续`;
+            gameFeedback.style.background = "#fee2e2";
+            return;
+        }
+
+        // ========== 修復後的第4關核心邏輯 ==========
+        if (currentLevelIdx === 3) {
+            for (let btn of gameSelected) btn.classList.remove('selected');
+            // 正確規則：第4關無正確解，僅未選擇任何選項提交才算答對
+            if (gameSelected.size === 0) {
+                for (let btn of gameButtons) btn.classList.add('correct');
+                gameFeedback.innerHTML = `<span>🎉</span> 正确！此方程无自然数解，通关！ 🎉`;
+                gameFeedback.style.background = "#dcfce7";
+                gameActive = false;
+                gameSubmit.disabled = true;
+                for (let btn of gameButtons) btn.classList.add('locked');
+                // 答對後隱藏提示按鈕、重置錯誤次數
+                gameHintBtn.style.display = 'none';
+                wrongSubmitCount = 0;
+                showCompletion();
+            } else {
+                // 錯誤規則：選擇了任何選項均判定為錯誤
+                wrongSubmitCount++;
+                for (let btn of gameButtons) btn.classList.add('wrong');
+                gameFeedback.innerHTML = `<span>❌</span> 所選答案不正確，請重置 (已錯${wrongSubmitCount}次)`;
+                gameFeedback.style.background = "#fee2e2";
+                gameActive = false;
+                gameSubmit.disabled = true;
+                for (let btn of gameButtons) btn.classList.add('locked');
+                
+                // 錯誤次數達3次顯示提示按鈕（與其他關卡規則一致）
+                if (wrongSubmitCount >= 3) {
+                    gameHintBtn.style.display = 'inline-flex';
+                }
+            }
+            return;
+        }
+        // ========== 第4關邏輯結束，其餘關卡邏輯完全不變 ==========
+
+        if (gameSelected.size === 0) {
+            gameFeedback.innerHTML = `<span>❌</span> 请至少选择一个答案`;
+            gameFeedback.style.background = "#fee2e2";
+            return;
+        }
+        const selectedValues = [];
+        for (let btn of gameSelected) {
+            const idx = parseInt(btn.getAttribute('data-idx'));
+            selectedValues.push(currentOptions[idx]);
+        }
+        const level = levels[currentLevelIdx];
+        const hasAllCorrect = level.correctList.every(correct =>
+            selectedValues.some(sel => Math.abs(sel.x - correct.x) < 1e-6 && Math.abs(sel.y - correct.y) < 1e-6)
+        );
+        const hasWrongSelected = selectedValues.some(sel => !isGameCorrect(sel));
+        const isPerfect = hasAllCorrect && !hasWrongSelected;
+        for (let btn of gameSelected) btn.classList.remove('selected');
+        
+        if (isPerfect) {
+            for (let btn of gameButtons) {
+                const idx = parseInt(btn.getAttribute('data-idx'));
+                if (isGameCorrect(currentOptions[idx])) btn.classList.add('correct');
+            }
+            gameFeedback.innerHTML = `<span>✅</span> 完全正确！点击「下一关」继续 ➡️`;
+            gameFeedback.style.background = "#dcfce7";
+            gameActive = false;
+            gameSubmit.disabled = true;
+            for (let btn of gameButtons) btn.classList.add('locked');
+            // 答對後隱藏提示按鈕
+            gameHintBtn.style.display = 'none';
+            // 重置錯誤次數
+            wrongSubmitCount = 0;
+            showNextButton();
+        } else {
+            // 錯誤次數+1
+            wrongSubmitCount++;
+            for (let btn of gameButtons) btn.classList.add('wrong');
+            gameFeedback.innerHTML = `<span>❌</span> 所選答案不正確，請重置 (已錯${wrongSubmitCount}次)`;
+            gameFeedback.style.background = "#fee2e2";
+            gameActive = false;
+            gameSubmit.disabled = true;
+            for (let btn of gameButtons) btn.classList.add('locked');
+            
+            // 錯誤次數達到3次時顯示提示按鈕
+            if (wrongSubmitCount >= 3) {
+                gameHintBtn.style.display = 'inline-flex';
+            }
+        }
+    }
+    function resetGame() {
+        if (gameButtons.length) resetGameLevel();
+    }
+    // 答案提示（LaTeX編碼渲染）
+    function showHint() {
+        const level = levels[currentLevelIdx];
+        hintPopup.style.display = 'none'; // 先隱藏避免渲染閃爍
+        
+        if (level.correctList.length === 0) {
+            hintPopup.innerHTML = `📖 此方程无自然数解，无正确答案。直接提交即可通关。`;
+        } else {
+            let hintText = `✅ 正确答案 (共${level.correctList.length}个)：<br>`;
+            level.correctList.forEach(c => {
+                hintText += `\\( ${getLatexForOption(c)} \\)<br>`;
+            });
+            hintPopup.innerHTML = hintText;
+        }
+
+        // 渲染LaTeX公式後再顯示
+        if (window.MathJax) {
+            MathJax.typesetPromise([hintPopup]).then(() => {
+                hintPopup.style.display = 'block';
+                setTimeout(() => { hintPopup.style.display = 'none'; }, 5000);
+            });
+        } else {
+            hintPopup.style.display = 'block';
+            setTimeout(() => { hintPopup.style.display = 'none'; }, 5000);
+        }
+    }
+    function backToExample() {
+        gameSection.classList.add('hidden');
+        exampleSection.classList.remove('hidden');
+        resetExample();
+        const backBtn = document.getElementById('backExampleBtn');
+        if (backBtn) backBtn.remove();
+        startBtn.classList.remove('hidden');
+        startBtn.style.display = 'inline-flex';
+        // 重置正式遊戲狀態
+        currentLevelIdx = 0;
+        gameSelected.clear();
+        gameActive = true;
+        gameButtons = [];
+        currentOptions = [];
+        // 重置錯誤次數和隱藏提示按鈕
+        wrongSubmitCount = 0;
+        gameHintBtn.style.display = 'none';
+        if (nextButton) {
+            nextButton.remove();
+            nextButton = null;
+        }
+    }
+    async function startGame() {
+        exampleSection.classList.add('hidden');
+        gameSection.classList.remove('hidden');
+        startBtn.style.display = 'none';
+        const backBtn = document.createElement('button');
+        backBtn.id = 'backExampleBtn';
+        backBtn.className = 'back-example-btn';
+        backBtn.innerHTML = '🏠 返回示例';
+        backBtn.addEventListener('click', backToExample);
+        headerRight.appendChild(backBtn);
+        currentLevelIdx = 0;
+        // 重置錯誤次數和隱藏提示按鈕
+        wrongSubmitCount = 0;
+        gameHintBtn.style.display = 'none';
+        await loadGameLevel(0);
+    }
+
+    // 綁定事件
+    startBtn.addEventListener('click', startGame);
+    gameSubmit.addEventListener('click', handleGameSubmit);
+    gameResetBtn.addEventListener('click', resetGame);
+    gameHintBtn.addEventListener('click', showHint);
+    exampleSubmit.addEventListener('click', handleExampleSubmit);
+    exampleResetBtn.addEventListener('click', async () => {
+        resetExample();
+        exampleButtons = await buildExampleButtons();
+        resetExample();
+    });
+
+    // 初始化示例
+    window.MathJax = {
+        tex: {
+            inlineMath: [['\\(', '\\)']],
+            displayMath: [['\\[', '\\]']]
+        },
+        startup: {
+            pageReady: async () => {
+                await MathJax.startup.defaultPageReady();
+                exampleButtons = await buildExampleButtons();
+                resetExample();
+            }
+        }
+    };
+</script>
+</body>
+</html>
